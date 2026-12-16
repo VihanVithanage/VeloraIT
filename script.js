@@ -19,6 +19,37 @@
   const yearEl = document.getElementById("year");
 
   /* ------------------------------------------------------------------ */
+  /*  Light / dark theme                                                */
+  /* ------------------------------------------------------------------ */
+  const savedTheme = localStorage.getItem("velorait-theme");
+  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+  const initialTheme = savedTheme || (prefersLight ? "light" : "dark");
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("velorait-theme", theme);
+    const toggle = document.querySelector(".theme-toggle");
+    if (!toggle) return;
+    const lightMode = theme === "light";
+    toggle.setAttribute("aria-pressed", String(lightMode));
+    toggle.setAttribute("aria-label", lightMode ? "Switch to dark mode" : "Switch to light mode");
+    toggle.title = lightMode ? "Switch to dark mode" : "Switch to light mode";
+    toggle.innerHTML = lightMode ? "☾<span>Dark</span>" : "☼<span>Light</span>";
+  }
+
+  const nav = document.querySelector(".nav");
+  if (nav && !document.querySelector(".theme-toggle")) {
+    const themeToggle = document.createElement("button");
+    themeToggle.className = "theme-toggle";
+    themeToggle.type = "button";
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    });
+    nav.appendChild(themeToggle);
+  }
+  applyTheme(initialTheme);
+
+  /* ------------------------------------------------------------------ */
   /*  Helpers                                                           */
   /* ------------------------------------------------------------------ */
 
