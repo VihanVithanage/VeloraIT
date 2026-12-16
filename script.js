@@ -198,6 +198,36 @@
   /* ------------------------------------------------------------------ */
   /*  Initialize                                                        */
   /* ------------------------------------------------------------------ */
+  // Add lightweight motion that respects reduced-motion preferences.
+  const revealItems = document.querySelectorAll(
+    ".section-header, .service-card, .about-image, .about-content, .why-us-item, .contact-info, .contact-form-wrapper"
+  );
+  revealItems.forEach((item, index) => {
+    item.classList.add("reveal");
+    item.style.transitionDelay = `${(index % 3) * 70}ms`;
+  });
+
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealItems.forEach((item) => revealObserver.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
+
+  document.addEventListener("pointermove", (event) => {
+    document.documentElement.style.setProperty("--mouse-x", `${event.clientX}px`);
+    document.documentElement.style.setProperty("--mouse-y", `${event.clientY}px`);
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     // Ensure mobile menu is closed on load
     if (navMenu) navMenu.classList.remove("open");
